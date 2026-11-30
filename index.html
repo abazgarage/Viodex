@@ -18,7 +18,7 @@
 
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="logo"><div class="mark">A</div>AbazTools</div><div class="top-actions"><button class="btn" id="auth-btn" type="button">Masuk</button><button class="btn" id="account-btn" type="button" style="display:none">Akun</button><button class="btn" id="lang">EN</button><button class="btn" id="theme">☼</button></div></header>
+<header class="top"><div class="logo"><div class="mark">A</div>AbazTools</div><div class="top-actions"><button class="btn" id="auth-btn" type="button">Masuk</button><button class="btn" id="account-btn" type="button" style="display:none">Akun</button><a class="btn" id="admin-link" href="admin.html" style="display:none;text-decoration:none">Web Admin</a><button class="btn" id="lang">EN</button><button class="btn" id="theme">☼</button></div></header>
 <section class="hero"><div class="eyebrow" id="eyebrow">TOOLS THAT MAKE LIFE EASIER</div><h1 id="headline">Kerja lebih cepat dengan <span class="gradient">alat yang tepat.</span></h1><p id="subhead">Kumpulan alat online praktis untuk membantu pekerjaan harian. Gratis, ringan, dan langsung berjalan di browser.</p><div class="search"><span>⌕</span><input id="search" placeholder="Cari alat yang kamu butuhkan..."></div><div class="stats"><span><b id="toolcount">10</b> tools</span><span>● Gratis digunakan</span><span>● Tanpa instalasi</span></div></section>
 <div class="section-head"><div><h2 id="catalog-title">Jelajahi tools</h2><p id="catalog-sub">Pilih alat dan mulai gunakan sekarang.</p></div></div>
 <div class="filters" id="filters"><button class="filter active" data-cat="all">Semua</button><button class="filter" data-cat="favorites">★ Favorit</button><button class="filter" data-cat="text">Teks</button><button class="filter" data-cat="developer">Developer</button><button class="filter" data-cat="math">Kalkulator</button><button class="filter" data-cat="image">Gambar</button><button class="filter" data-cat="utility">Utilitas</button></div>
@@ -95,7 +95,7 @@ async function refreshAuth(){
  $("account-email").textContent=authProfile?.email||authUser.email||"—";$("account-role").textContent=authProfile?.role==="admin"?"Administrator":"Pengguna";$("account-heading").textContent=authProfile?.display_name||"Akun saya";$("profile-display-name").value=authProfile?.display_name||"";
  const {count:mineCount}=await supabaseClient.from("tool_usage").select("*",{count:"exact",head:true}).eq("user_id",authUser.id);
  userActivityTotal=mineCount||0;$("account-uses").textContent=userActivityTotal;
- const isAdmin=authProfile?.role==="admin";$("admin-area").style.display=isAdmin?"block":"none";$("user-activity").style.display=isAdmin?"none":"block";
+ const isAdmin=authProfile?.role==="admin";$("admin-link").style.display=isAdmin?"inline-block":"none";$("admin-area").style.display="none";$("user-activity").style.display="block";
  if(!isAdmin)await loadUserActivity(true);if(isAdmin)await loadAdminDashboard();
 }
 let adminUsersCache=[],adminLogsCache=[],adminUserPage=0,adminActivityPage=0;
