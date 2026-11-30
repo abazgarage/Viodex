@@ -53,7 +53,8 @@
     </div>
     <div class="admin-toolbar"><button class="btn" id="admin-refresh" type="button">↻ Perbarui data</button><button class="btn" id="admin-export-users" type="button">Ekspor pengguna CSV</button><button class="btn" id="admin-export-logs" type="button">Ekspor aktivitas CSV</button></div>
     <div class="admin-block"><h3>Tren aktivitas 7 hari</h3><div id="admin-chart" class="admin-chart" aria-label="Grafik penggunaan tujuh hari"></div><p class="admin-note" id="admin-chart-note">Grafik berdasarkan aktivitas terbaru yang berhasil dimuat.</p></div>
-    <div class="admin-block"><h3>Daftar pengguna</h3><div class="admin-toolbar"><input id="admin-user-search" type="search" placeholder="Cari nama atau email pengguna..."><select id="admin-role-filter"><option value="all">Semua peran</option><option value="admin">Administrator</option><option value="user">Pengguna</option></select></div><div id="admin-users-list" class="output">Memuat data...</div></div>
+    <div class="admin-block"><h3>Tools terpopuler</h3><div id="admin-popular-tools" class="output">Memuat data...</div><p class="admin-note">Peringkat dihitung dari maksimal 1.000 aktivitas terbaru yang dimuat.</p></div>
+    <div class="admin-block"><h3>Daftar pengguna</h3><div class="admin-toolbar"><input id="admin-user-search" type="search" placeholder="Cari nama atau email pengguna..."><select id="admin-role-filter"><option value="all">Semua peran</option><option value="admin">Administrator</option><option value="user">Pengguna</option></select></div><div id="admin-users-list" class="output">Memuat data...</div><div id="admin-user-detail" class="output" style="display:none;margin-top:14px"></div></div>
     <div class="admin-block"><h3>Aktivitas terbaru</h3><div class="admin-toolbar"><input id="admin-activity-search" type="search" placeholder="Cari email atau nama tool..."></div><div id="admin-activity-list" class="output">Memuat data...</div></div>
     <p class="admin-note">Dashboard ini menampilkan data secara baca-saja. Perubahan role, penonaktifan akun, dan penghapusan pengguna memerlukan fungsi backend khusus agar aman.</p>
   </div>
@@ -89,10 +90,24 @@ function downloadCsv(filename,rows){if(!rows.length){toast("Tidak ada data untuk
 function renderAdminTables(){
  const uq=$("admin-user-search").value.trim().toLowerCase(),role=$("admin-role-filter").value;
  const users=adminUsersCache.filter(u=>(role==="all"||u.role===role)&&(!uq||[u.display_name,u.email].some(v=>String(v||"").toLowerCase().includes(uq))));
- $("admin-users-list").innerHTML=users.length?`<table class="account-table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th></tr></thead><tbody>${users.map(u=>`<tr><td>${escapeHtml(u.display_name||"—")}</td><td>${escapeHtml(u.email||"—")}</td><td>${escapeHtml(u.role)}</td><td>${escapeHtml(new Date(u.created_at).toLocaleDateString("id-ID"))}</td></tr>`).join("")}</tbody></table>`:"Tidak ada pengguna yang cocok.";
+ $("admin-users-list").innerHTML=users.length?`<table class="account-table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th><th>Detail</th></tr></thead><tbody>${users.map(u=>`<tr><td>${escapeHtml(u.display_name||"—")}</td><td>${escapeHtml(u.email||"—")}</td><td>${escapeHtml(u.role)}</td><td>${escapeHtml(new Date(u.created_at).toLocaleDateString("id-ID"))}</td><td><button class="btn" type="button" data-user-view="${escapeHtml(u.id)}">Lihat</button></td></tr>`).join("")}</tbody></table>`:"Tidak ada pengguna yang cocok.";
  const aq=$("admin-activity-search").value.trim().toLowerCase();
  const logs=adminLogsCache.filter(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id),name=u?.display_name||"",email=u?.email||x.user_id,tool=tools.find(t=>t.id===x.tool_id)?.name||x.tool_id;return !aq||[name,email,tool].some(v=>String(v).toLowerCase().includes(aq))});
  $("admin-activity-list").innerHTML=logs.length?`<table class="account-table"><thead><tr><th>Pengguna</th><th>Tool</th><th>Waktu</th></tr></thead><tbody>${logs.slice(0,150).map(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id);return `<tr><td>${escapeHtml(u?.email||x.user_id)}</td><td>${escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)}</td><td>${escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))}</td></tr>`}).join("")}</tbody></table>`:"Tidak ada aktivitas yang cocok.";
+}
+async function showAdminUserDetails(userId){
+ const user=adminUsersCache.find(u=>u.id===userId);if(!user)return;
+ const panel=$("admin-user-detail");panel.style.display="block";panel.textContent="Memuat detail aktivitas...";
+ const [logsRes,countRes]=await Promise.all([supabaseClient.from("tool_usage").select("tool_id,used_at").eq("user_id",userId).order("used_at",{ascending:false}).limit(100),supabaseClient.from("tool_usage").select("*",{count:"exact",head:true}).eq("user_id",userId)]);
+ if(logsRes.error){panel.textContent="Detail aktivitas tidak dapat dimuat.";return}
+ const logs=logsRes.data||[];
+ panel.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Aktivitas: ${escapeHtml(user.display_name||user.email||"Pengguna")}</h3><button class="btn" type="button" id="admin-detail-close">Tutup</button></div><p class="admin-note">${escapeHtml(user.email||"")} · Peran: ${escapeHtml(user.role)} · Total penggunaan: ${countRes.count??logs.length}</p>${logs.length?`<table class="account-table"><thead><tr><th>Tool</th><th>Waktu</th></tr></thead><tbody>${logs.map(x=>`<tr><td>${escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)}</td><td>${escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))}</td></tr>`).join("")}</tbody></table>`:"Belum ada aktivitas."}`;
+ $("admin-detail-close").onclick=()=>{panel.style.display="none";panel.innerHTML=""};
+}
+function renderPopularTools(){
+ const counts={};adminLogsCache.forEach(x=>counts[x.tool_id]=(counts[x.tool_id]||0)+1);
+ const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $("admin-popular-tools").innerHTML=ranked.length?`<table class="account-table"><thead><tr><th>Tool</th><th>Jumlah penggunaan</th></tr></thead><tbody>${ranked.map(([id,count])=>`<tr><td>${escapeHtml(tools.find(t=>t.id===id)?.name||id)}</td><td>${count}</td></tr>`).join("")}</tbody></table>`:"Belum ada aktivitas penggunaan.";
 }
 function renderAdminChart(){
  const today=new Date(),days=[];
@@ -111,7 +126,7 @@ async function loadAdminDashboard(){
  $("admin-users").textContent=userCountRes.count??adminUsersCache.length;
  $("admin-uses").textContent=usageCountRes.count??adminLogsCache.length;
  $("admin-tools").textContent=new Set(adminLogsCache.map(x=>x.tool_id)).size;
- renderAdminTables();renderAdminChart();
+ renderAdminTables();renderAdminChart();renderPopularTools();
 }
 const tools=[
 {id:'calc',icon:'🧮',name:'Kalkulator',cat:'math',tag:'Populer',desc:'Hitung operasi matematika dasar dengan cepat.'},
@@ -175,6 +190,7 @@ $("auth-switch").onclick=()=>{authMode=authMode==="login"?"signup":"login";$("au
 $("auth-submit").onclick=async()=>{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(!email||password.length<8){authMessage("Masukkan email dan kata sandi minimal 8 karakter.");return}$("auth-submit").disabled=true;authMessage("Memproses...");try{if(authMode==="signup"){const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("auth-name").value.trim()},emailRedirectTo:"https://abazgarage.github.io/Viodex/"}});if(error)throw error;authMessage(data.session?"Akun berhasil dibuat.":"Pendaftaran berhasil. Periksa email untuk konfirmasi sebelum masuk.");if(data.session)await refreshAuth()}else{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;authMessage("Berhasil masuk.");await refreshAuth()}}catch(e){authMessage(e.message||"Terjadi kesalahan saat autentikasi.")}finally{$("auth-submit").disabled=false}};
 $("admin-refresh").onclick=()=>loadAdminDashboard();
 $("admin-user-search").oninput=renderAdminTables;
+$("admin-users-list").onclick=e=>{const b=e.target.closest("[data-user-view]");if(b)showAdminUserDetails(b.getAttribute("data-user-view"))};
 $("admin-role-filter").onchange=renderAdminTables;
 $("admin-activity-search").oninput=renderAdminTables;
 $("admin-export-users").onclick=()=>downloadCsv("abaztools-pengguna.csv",[["Nama","Email","Peran","Tanggal bergabung"],...adminUsersCache.map(u=>[u.display_name,u.email,u.role,u.created_at])]);
