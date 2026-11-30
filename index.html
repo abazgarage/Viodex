@@ -85,17 +85,23 @@ async function refreshAuth(){
  const isAdmin=authProfile?.role==="admin";$("admin-area").style.display=isAdmin?"block":"none";$("user-activity").style.display=isAdmin?"none":"block";
  if(isAdmin)await loadAdminDashboard();
 }
-let adminUsersCache=[],adminLogsCache=[];
+let adminUsersCache=[],adminLogsCache=[],adminUserPage=0,adminActivityPage=0;
+const ADMIN_PAGE_SIZE=25;
 function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
-function downloadCsv(filename,rows){if(!rows.length){toast("Tidak ada data untuk diekspor");return}const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);toast("File CSV berhasil dibuat")}
+function downloadCsv(filename,rows){if(!rows.length){toast("Tidak ada data untuk diekspor");return}const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("File CSV berhasil dibuat")}
+function getFilteredAdminLogs(){
+ const aq=$("admin-activity-search").value.trim().toLowerCase(),from=$("admin-date-from").value,to=$("admin-date-to").value;
+ return adminLogsCache.filter(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id),name=u?.display_name||"",email=u?.email||x.user_id,tool=tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,day=new Date(x.used_at).toLocaleDateString("sv-SE");return (!aq||[name,email,tool].some(v=>String(v).toLowerCase().includes(aq)))&&(!from||day>=from)&&(!to||day<=to)});
+}
 function renderAdminTables(){
  const uq=$("admin-user-search").value.trim().toLowerCase(),role=$("admin-role-filter").value;
  const users=adminUsersCache.filter(u=>(role==="all"||u.role===role)&&(!uq||[u.display_name,u.email].some(v=>String(v||"").toLowerCase().includes(uq))));
- $("admin-users-list").innerHTML=users.length?`<table class="account-table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th><th>Detail</th></tr></thead><tbody>${users.map(u=>`<tr><td>${escapeHtml(u.display_name||"—")}</td><td>${escapeHtml(u.email||"—")}</td><td>${escapeHtml(u.role)}</td><td>${escapeHtml(new Date(u.created_at).toLocaleDateString("id-ID"))}</td><td><button class="btn" type="button" data-user-view="${escapeHtml(u.id)}">Lihat</button></td></tr>`).join("")}</tbody></table>`:"Tidak ada pengguna yang cocok.";
- const aq=$("admin-activity-search").value.trim().toLowerCase();
- const from=$("admin-date-from").value,to=$("admin-date-to").value;
- const logs=adminLogsCache.filter(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id),name=u?.display_name||"",email=u?.email||x.user_id,tool=tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,day=new Date(x.used_at).toLocaleDateString("sv-SE");return (!aq||[name,email,tool].some(v=>String(v).toLowerCase().includes(aq)))&&(!from||day>=from)&&(!to||day<=to)});
- $("admin-activity-list").innerHTML=logs.length?`<table class="account-table"><thead><tr><th>Pengguna</th><th>Tool</th><th>Waktu</th></tr></thead><tbody>${logs.slice(0,150).map(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id);return `<tr><td>${escapeHtml(u?.email||x.user_id)}</td><td>${escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)}</td><td>${escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))}</td></tr>`}).join("")}</tbody></table>`:"Tidak ada aktivitas yang cocok.";
+ const userPages=Math.max(1,Math.ceil(users.length/ADMIN_PAGE_SIZE));adminUserPage=Math.min(adminUserPage,userPages-1);
+ const userRows=users.slice(adminUserPage*ADMIN_PAGE_SIZE,(adminUserPage+1)*ADMIN_PAGE_SIZE);
+ $("admin-users-list").innerHTML=users.length?'<div class="admin-note">Menampilkan '+(adminUserPage*ADMIN_PAGE_SIZE+1)+'–'+Math.min((adminUserPage+1)*ADMIN_PAGE_SIZE,users.length)+' dari '+users.length+' pengguna</div><table class="account-table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th><th>Detail</th></tr></thead><tbody>'+userRows.map(u=>'<tr><td>'+escapeHtml(u.display_name||"—")+'</td><td>'+escapeHtml(u.email||"—")+'</td><td>'+escapeHtml(u.role)+'</td><td>'+escapeHtml(new Date(u.created_at).toLocaleDateString("id-ID"))+'</td><td><button class="btn" type="button" data-user-view="'+escapeHtml(u.id)+'">Lihat</button></td></tr>').join("")+'</tbody></table><div class="admin-toolbar"><button class="btn" type="button" data-user-page="-1" '+(adminUserPage===0?"disabled":"")+'>Sebelumnya</button><span class="admin-note">Halaman '+(adminUserPage+1)+' / '+userPages+'</span><button class="btn" type="button" data-user-page="1" '+(adminUserPage>=userPages-1?"disabled":"")+'>Berikutnya</button></div>':"Tidak ada pengguna yang cocok.";
+ const logs=getFilteredAdminLogs(),activityPages=Math.max(1,Math.ceil(logs.length/ADMIN_PAGE_SIZE));adminActivityPage=Math.min(adminActivityPage,activityPages-1);
+ const logRows=logs.slice(adminActivityPage*ADMIN_PAGE_SIZE,(adminActivityPage+1)*ADMIN_PAGE_SIZE);
+ $("admin-activity-list").innerHTML=logs.length?'<div class="admin-note">Menampilkan '+(adminActivityPage*ADMIN_PAGE_SIZE+1)+'–'+Math.min((adminActivityPage+1)*ADMIN_PAGE_SIZE,logs.length)+' dari '+logs.length+' aktivitas yang cocok</div><table class="account-table"><thead><tr><th>Pengguna</th><th>Tool</th><th>Waktu</th></tr></thead><tbody>'+logRows.map(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id);return '<tr><td>'+escapeHtml(u?.email||x.user_id)+'</td><td>'+escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)+'</td><td>'+escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))+'</td></tr>'}).join("")+'</tbody></table><div class="admin-toolbar"><button class="btn" type="button" data-activity-page="-1" '+(adminActivityPage===0?"disabled":"")+'>Sebelumnya</button><span class="admin-note">Halaman '+(adminActivityPage+1)+' / '+activityPages+'</span><button class="btn" type="button" data-activity-page="1" '+(adminActivityPage>=activityPages-1?"disabled":"")+'>Berikutnya</button></div>':"Tidak ada aktivitas yang cocok.";
 }
 async function showAdminUserDetails(userId){
  const user=adminUsersCache.find(u=>u.id===userId);if(!user)return;
@@ -196,14 +202,15 @@ $("auth-cancel").onclick=()=>$("auth-panel").classList.remove("show");
 $("auth-switch").onclick=()=>{authMode=authMode==="login"?"signup":"login";$("auth-title").textContent=authMode==="login"?"Masuk ke AbazTools":"Buat akun AbazTools";$("auth-submit").textContent=authMode==="login"?"Masuk":"Daftar";$("auth-switch").textContent=authMode==="login"?"Buat akun":"Sudah punya akun? Masuk";$("name-field").style.display=authMode==="signup"?"block":"none";$("auth-password").autocomplete=authMode==="login"?"current-password":"new-password";authMessage("")};
 $("auth-submit").onclick=async()=>{const email=$("auth-email").value.trim(),password=$("auth-password").value;if(!email||password.length<8){authMessage("Masukkan email dan kata sandi minimal 8 karakter.");return}$("auth-submit").disabled=true;authMessage("Memproses...");try{if(authMode==="signup"){const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("auth-name").value.trim()},emailRedirectTo:"https://abazgarage.github.io/Viodex/"}});if(error)throw error;authMessage(data.session?"Akun berhasil dibuat.":"Pendaftaran berhasil. Periksa email untuk konfirmasi sebelum masuk.");if(data.session)await refreshAuth()}else{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;authMessage("Berhasil masuk.");await refreshAuth()}}catch(e){authMessage(e.message||"Terjadi kesalahan saat autentikasi.")}finally{$("auth-submit").disabled=false}};
 $("admin-refresh").onclick=()=>loadAdminDashboard();
-$("admin-user-search").oninput=renderAdminTables;
-$("admin-users-list").onclick=e=>{const b=e.target.closest("[data-user-view]");if(b)showAdminUserDetails(b.getAttribute("data-user-view"))};
-$("admin-role-filter").onchange=renderAdminTables;
-$("admin-activity-search").oninput=renderAdminTables;
-$("admin-date-from").onchange=renderAdminTables;
-$("admin-date-to").onchange=renderAdminTables;
+$("admin-user-search").oninput=()=>{adminUserPage=0;renderAdminTables()};
+$("admin-users-list").onclick=e=>{const detail=e.target.closest("[data-user-view]"),page=e.target.closest("[data-user-page]");if(detail)showAdminUserDetails(detail.getAttribute("data-user-view"));if(page){adminUserPage=Math.max(0,adminUserPage+Number(page.dataset.userPage));renderAdminTables()}};
+$("admin-activity-list").onclick=e=>{const page=e.target.closest("[data-activity-page]");if(page){adminActivityPage=Math.max(0,adminActivityPage+Number(page.dataset.activityPage));renderAdminTables()}};
+$("admin-role-filter").onchange=()=>{adminUserPage=0;renderAdminTables()};
+$("admin-activity-search").oninput=()=>{adminActivityPage=0;renderAdminTables()};
+$("admin-date-from").onchange=()=>{adminActivityPage=0;renderAdminTables()};
+$("admin-date-to").onchange=()=>{adminActivityPage=0;renderAdminTables()};
 $("admin-export-users").onclick=()=>downloadCsv("abaztools-pengguna.csv",[["Nama","Email","Peran","Tanggal bergabung"],...adminUsersCache.map(u=>[u.display_name,u.email,u.role,u.created_at])]);
-$("admin-export-logs").onclick=()=>downloadCsv("abaztools-aktivitas.csv",[["Email pengguna","Tool","Waktu"],...adminLogsCache.map(x=>[adminUsersCache.find(u=>u.id===x.user_id)?.email||x.user_id,tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,x.used_at])]);
+$("admin-export-logs").onclick=()=>downloadCsv("abaztools-aktivitas.csv",[["Email pengguna","Tool","Waktu"],...getFilteredAdminLogs().map(x=>[adminUsersCache.find(u=>u.id===x.user_id)?.email||x.user_id,tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,x.used_at])]);
 $("signout-btn").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){toast("Gagal keluar");return}$("account-panel").style.display="none";authUser=null;authProfile=null;toast("Berhasil keluar");refreshAuth()};
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 render();refreshAuth();
