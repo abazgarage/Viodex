@@ -88,7 +88,7 @@ async function refreshAuth(){
 let adminUsersCache=[],adminLogsCache=[],adminUserPage=0,adminActivityPage=0;
 const ADMIN_PAGE_SIZE=25;
 function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
-function downloadCsv(filename,rows){if(!rows.length){toast("Tidak ada data untuk diekspor");return}const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("File CSV berhasil dibuat")}
+function downloadCsv(filename,rows){if(!rows.length){toast("Tidak ada data untuk diekspor");return}const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("File CSV berhasil dibuat")}
 function getFilteredAdminLogs(){
  const aq=$("admin-activity-search").value.trim().toLowerCase(),from=$("admin-date-from").value,to=$("admin-date-to").value;
  return adminLogsCache.filter(x=>{const u=adminUsersCache.find(y=>y.id===x.user_id),name=u?.display_name||"",email=u?.email||x.user_id,tool=tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,day=new Date(x.used_at).toLocaleDateString("sv-SE");return (!aq||[name,email,tool].some(v=>String(v).toLowerCase().includes(aq)))&&(!from||day>=from)&&(!to||day<=to)});
