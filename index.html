@@ -44,6 +44,7 @@
     <div class="usage-card"><span>Peran akun</span><strong id="account-role" style="font-size:18px">Pengguna</strong></div>
     <div class="usage-card"><span>Total penggunaan akun</span><strong id="account-uses">0</strong></div>
   </div>
+  <div class="admin-block"><h3>Pengaturan profil</h3><div class="field"><label for="profile-display-name">Nama tampilan</label><input id="profile-display-name" maxlength="60" autocomplete="name" placeholder="Masukkan nama tampilan"></div><div class="account-actions"><button class="btn primary" id="profile-save" type="button">Simpan nama</button><span class="hint" id="profile-message" role="status"></span></div></div>
   <div id="admin-area" style="display:none;margin-top:24px">
     <div class="section-head"><div><h2>Dashboard admin</h2><p>Data pengguna dan aktivitas yang tercatat di database.</p></div></div>
     <div class="usage-grid">
@@ -59,7 +60,7 @@
     <div class="admin-block"><h3>Aktivitas terbaru</h3><div class="admin-toolbar"><input id="admin-activity-search" type="search" placeholder="Cari email atau nama tool..."><input id="admin-date-from" type="date" aria-label="Tanggal mulai"><input id="admin-date-to" type="date" aria-label="Tanggal akhir"></div><div id="admin-activity-list" class="output">Memuat data...</div></div>
     <p class="admin-note">Dashboard ini menampilkan data secara baca-saja. Perubahan role, penonaktifan akun, dan penghapusan pengguna memerlukan fungsi backend khusus agar aman.</p>
   </div>
-  <div id="user-activity" style="margin-top:22px"><h3>Aktivitas saya</h3><div id="user-activity-list" class="output">Memuat data...</div></div>
+  <div id="user-activity" style="margin-top:22px"><h3>Aktivitas saya</h3><div id="user-activity-list" class="output">Memuat data...</div><div class="account-actions"><button class="btn" id="user-activity-more" type="button" style="display:none">Muat aktivitas sebelumnya</button></div></div>
 </section>
 <footer class="footer"><span>© <span id="year"></span> AbazTools. Dibuat untuk membantu aktivitas digital.</span><span><a href="privacy.html">Privasi</a><a href="terms.html">Ketentuan</a><a href="mailto:hello@abaztools.com">Kontak</a></span></footer>
 </div><div class="toast" id="toast">Berhasil disalin</div>
@@ -71,6 +72,19 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHA
 let authUser=null,authProfile=null,authMode="login";
 const escapeHtml=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 function authMessage(message){$("auth-message").textContent=message}
+let userActivityOffset=0,userActivityTotal=0;
+const USER_ACTIVITY_PAGE_SIZE=30;
+async function loadUserActivity(reset=false){
+ if(!authUser)return;
+ if(reset){userActivityOffset=0;$("user-activity-list").innerHTML="Memuat aktivitas...";}
+ const {data,error}=await supabaseClient.from("tool_usage").select("id,tool_id,used_at").eq("user_id",authUser.id).order("used_at",{ascending:false}).range(userActivityOffset,userActivityOffset+USER_ACTIVITY_PAGE_SIZE-1);
+ if(error){$("user-activity-list").textContent="Gagal memuat riwayat aktivitas.";return;}
+ const rows=data||[];
+ const html=rows.map(x=>"<tr><td>"+escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)+"</td><td>"+escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))+"</td></tr>").join("");
+ if(reset)$("user-activity-list").innerHTML=rows.length?'<table class="account-table"><thead><tr><th>Tool</th><th>Waktu</th></tr></thead><tbody>'+html+"</tbody></table>":"Belum ada aktivitas tersimpan.";
+ else if(rows.length){const body=$("user-activity-list").querySelector("tbody");if(body)body.insertAdjacentHTML("beforeend",html);}
+ userActivityOffset+=rows.length;$("user-activity-more").style.display=userActivityOffset<userActivityTotal?"inline-block":"none";
+}
 async function refreshAuth(){
  const {data:{session}}=await supabaseClient.auth.getSession();authUser=session?.user||null;authProfile=null;
  $("auth-btn").style.display=authUser?"none":"inline-block";$("account-btn").style.display=authUser?"inline-block":"none";
@@ -78,12 +92,11 @@ async function refreshAuth(){
  if(!authUser)return;
  const {data,error}=await supabaseClient.from("profiles").select("id,email,display_name,role,created_at").eq("id",authUser.id).maybeSingle();
  if(error){toast("Tidak dapat memuat profil akun");return}authProfile=data;
- $("account-email").textContent=authProfile?.email||authUser.email||"—";$("account-role").textContent=authProfile?.role==="admin"?"Administrator":"Pengguna";$("account-heading").textContent=authProfile?.display_name||"Akun saya";
- const [{data:mine},{count:mineCount}]=await Promise.all([supabaseClient.from("tool_usage").select("id,tool_id,used_at").eq("user_id",authUser.id).order("used_at",{ascending:false}).limit(30),supabaseClient.from("tool_usage").select("*",{count:"exact",head:true}).eq("user_id",authUser.id)]);
- $("account-uses").textContent=mineCount??(mine||[]).length;
- $("user-activity-list").innerHTML=(mine||[]).length?`<table class="account-table"><thead><tr><th>Tool</th><th>Waktu</th></tr></thead><tbody>${mine.map(x=>`<tr><td>${escapeHtml(tools.find(t=>t.id===x.tool_id)?.name||x.tool_id)}</td><td>${escapeHtml(new Date(x.used_at).toLocaleString("id-ID"))}</td></tr>`).join("")}</tbody></table>`:"Belum ada aktivitas tersimpan.";
+ $("account-email").textContent=authProfile?.email||authUser.email||"—";$("account-role").textContent=authProfile?.role==="admin"?"Administrator":"Pengguna";$("account-heading").textContent=authProfile?.display_name||"Akun saya";$("profile-display-name").value=authProfile?.display_name||"";
+ const {count:mineCount}=await supabaseClient.from("tool_usage").select("*",{count:"exact",head:true}).eq("user_id",authUser.id);
+ userActivityTotal=mineCount||0;$("account-uses").textContent=userActivityTotal;
  const isAdmin=authProfile?.role==="admin";$("admin-area").style.display=isAdmin?"block":"none";$("user-activity").style.display=isAdmin?"none":"block";
- if(isAdmin)await loadAdminDashboard();
+ if(!isAdmin)await loadUserActivity(true);if(isAdmin)await loadAdminDashboard();
 }
 let adminUsersCache=[],adminLogsCache=[],adminUserPage=0,adminActivityPage=0;
 const ADMIN_PAGE_SIZE=25;
@@ -211,6 +224,8 @@ $("admin-date-from").onchange=()=>{adminActivityPage=0;renderAdminTables()};
 $("admin-date-to").onchange=()=>{adminActivityPage=0;renderAdminTables()};
 $("admin-export-users").onclick=()=>downloadCsv("abaztools-pengguna.csv",[["Nama","Email","Peran","Tanggal bergabung"],...adminUsersCache.map(u=>[u.display_name,u.email,u.role,u.created_at])]);
 $("admin-export-logs").onclick=()=>downloadCsv("abaztools-aktivitas.csv",[["Email pengguna","Tool","Waktu"],...getFilteredAdminLogs().map(x=>[adminUsersCache.find(u=>u.id===x.user_id)?.email||x.user_id,tools.find(t=>t.id===x.tool_id)?.name||x.tool_id,x.used_at])]);
+$("profile-save").onclick=async()=>{if(!authUser)return;const name=$("profile-display-name").value.trim();if(!name||name.length>60){$("profile-message").textContent="Nama harus berisi 1–60 karakter.";return}$("profile-save").disabled=true;$("profile-message").textContent="Menyimpan...";const {data,error}=await supabaseClient.from("profiles").update({display_name:name}).eq("id",authUser.id).select("display_name").maybeSingle();$("profile-save").disabled=false;if(error||!data){$("profile-message").textContent="Gagal menyimpan nama. Coba lagi.";return}authProfile.display_name=data.display_name;$("account-heading").textContent=data.display_name;$("profile-message").textContent="Nama berhasil diperbarui."};
+$("user-activity-more").onclick=()=>loadUserActivity(false);
 $("signout-btn").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){toast("Gagal keluar");return}$("account-panel").style.display="none";authUser=null;authProfile=null;toast("Berhasil keluar");refreshAuth()};
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 render();refreshAuth();
