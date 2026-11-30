@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: mkdir -p _src && unzip -q source/AbazTools-v1.zip -d _src
+      - run: cat source/abaztools-part-* > /tmp/AbazTools-v1.zip && mkdir -p _src && unzip -q /tmp/AbazTools-v1.zip -d _src
       - run: cd _src && npm install && npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
