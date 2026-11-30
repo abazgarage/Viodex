@@ -1,11 +1,21 @@
 # AbazTools
 
-Online tools platform built with Vue 3 + Vite.
+Responsive online tools platform. Built as a static HTML/CSS/JavaScript site and deployed directly to GitHub Pages.
 
-The initial source bundle is stored at `source/AbazTools-v1.zip`. GitHub Actions extracts it, builds the Vue application, and deploys it to GitHub Pages.
+## Tools
+- Calculator with safe arithmetic parser
+- Text analyzer and case converter
+- JSON formatter/minifier
+- Base64 encoder/decoder
+- URL encoder/decoder
+- Unit converter (length, weight, temperature, digital storage)
+- HEX/RGB/HSL color converter
+- Browser-side password generator
+- Browser-side image compressor
+- QR code generator (uses an external QR image service)
 
-Included tools: Calculator, Image Compressor, QR Code Generator, JSON Formatter, and Text Analyzer.
+## Deployment
+GitHub Actions publishes the repository root to GitHub Pages on pushes to `main`.
 
-To run locally: extract the source archive, then run `npm install` and `npm run dev`.
-
-Before monetization, replace placeholder contact details and complete the privacy/legal pages. AdSense approval is not guaranteed.
+## Before monetization
+Replace the placeholder contact email and publish accurate operator/contact details. Review privacy and terms pages. Do not add ad scripts until the required disclosures and consent setup are ready. Ad network approval and revenue are not guaranteed.
