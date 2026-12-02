@@ -24,3 +24,9 @@ Replace the placeholder contact email and publish accurate operator/contact deta
 - User portal: `index.html` — public tools, account profile, favorites, and personal activity.
 - Admin portal: `admin.html` — administrator-only dashboard. Access is checked against the authenticated user profile role (`profiles.role = admin`) and database access must also be enforced by Supabase RLS policies.
 - The user portal does not render or load the admin dashboard. Administrators can open the admin portal after signing in from the user portal.
+
+## AI Video Clipper
+- Open `video-clipper.html` from the user tools catalog.
+- Accepts a locally selected video file and exports multiple separate MP4 clips, with optional ZIP download.
+- YouTube URLs are reference-only; the tool does not download YouTube streams or bypass platform restrictions. Users must provide a video they own or are authorized to edit.
+- Processing uses FFmpeg WebAssembly in the browser; video files are not uploaded to the AbazTools server.
