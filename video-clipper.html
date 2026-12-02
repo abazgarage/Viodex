@@ -20,14 +20,22 @@
 <div id="fileinfo" class="status">Belum ada video dipilih.</div><video id="preview" controls class="hidden"></video>
 </section>
 <section class="panel">
-<h2>2. Atur beberapa klip</h2>
+<h2>2. Pencari momen dari transkrip</h2>
+<p class="muted" style="font-size:13px">Tempel transkrip atau subtitle yang memiliki timestamp di awal baris. Contoh: <b>00:01:24</b> Pembahasan tips penting untuk pemula. Fitur ini memberi saran berdasarkan kata kunci, bukan AI yang memahami isi video dan bukan pembuat transkrip otomatis.</p>
+<div class="field"><label for="transcript">Transkrip bertimestamp</label><textarea id="transcript" rows="7" placeholder="00:00:12 Pembukaan video...&#10;00:01:24 Ini tips penting yang perlu diketahui...&#10;00:03:10 Kesalahan yang sering terjadi adalah..."></textarea></div>
+<div class="row"><button id="analyzeTranscript" type="button" disabled>Analisis transkrip</button><button id="useTranscript" type="button" disabled>Gunakan saran sebagai klip</button></div>
+<div id="transcriptStatus" class="status">Pilih video dan tempel transkrip bertimestamp.</div>
+<div id="transcriptResults" class="status"></div>
+</section>
+<section class="panel">
+<h2>3. Atur beberapa klip</h2>
 <div class="row"><div class="field"><label for="preset">Durasi klip otomatis</label><select id="preset"><option value="60">1 menit</option><option value="120" selected>2 menit</option><option value="180">3 menit</option></select></div><div class="field"><label for="base">Nama file</label><input id="base" value="abaztools-clip" maxlength="50"></div></div>
 <div class="row"><button id="auto" type="button">Bagi video otomatis</button><button id="add" type="button">+ Tambah klip manual</button></div>
 <p class="muted" style="font-size:13px">Pembagian otomatis membagi video dari awal berdasarkan durasi yang dipilih. Untuk memilih momen penting, sesuaikan waktu mulai dan akhir tiap klip secara manual.</p>
 <div id="clips"></div>
 </section>
 <section class="panel">
-<h2>3. Ekspor MP4</h2>
+<h2>4. Ekspor MP4</h2>
 <div class="note">Pemrosesan dilakukan di perangkat Anda menggunakan FFmpeg WebAssembly. File video tidak dikirim ke server AbazTools. Video panjang atau perangkat dengan memori terbatas dapat membutuhkan waktu lebih lama.</div>
 <div class="row" style="margin-top:14px"><button id="export" class="primary" disabled>Proses semua klip</button><button id="zip" disabled>Unduh semua sebagai ZIP</button></div>
 <div class="progress"><div id="bar"></div></div><div id="status" class="status">Pilih video untuk memulai.</div><div id="results"></div>
@@ -44,7 +52,7 @@ function timeField(label,value,cls){return '<div><small>'+label+'</small><input 
 function addClip(start=0,end=Math.min(duration,120)){const row=document.createElement('div');row.className='clip';row.innerHTML=timeField('Mulai (HH:MM:SS)',fmt(start),'start')+timeField('Selesai (HH:MM:SS)',fmt(end),'end')+'<div><small>Durasi</small><span class="length">—</span></div><button type="button" class="remove">Hapus</button>';row.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>updateRow(row)));row.querySelector('.remove').onclick=()=>{row.remove();updateCount()};$('clips').append(row);updateRow(row);updateCount()}
 function updateRow(row){const a=parseTime(row.querySelector('.start').value),b=parseTime(row.querySelector('.end').value);row.querySelector('.length').textContent=Number.isFinite(a)&&Number.isFinite(b)&&b>a?fmt(b-a):'Waktu tidak valid';row.dataset.valid=Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=duration?'1':'0'}
 function updateCount(){$('export').disabled=!source||!$('clips').children.length||[...$('clips').children].some(x=>x.dataset.valid!=='1')}
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;source=f;outputs=[];$('results').innerHTML='';$('zip').disabled=true;$('export').disabled=true;$('fileinfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';const u=URL.createObjectURL(f);$('preview').src=u;$('preview').classList.remove('hidden');$('preview').onloadedmetadata=()=>{duration=$('preview').duration;$('fileinfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB · '+fmt(duration);$('clips').innerHTML='';addClip(0,Math.min(duration,120));$('analyze').disabled=!(duration>0&&Number.isFinite(duration));$('analysisStatus').textContent='Video siap dianalisis.';updateCount()}}
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;source=f;outputs=[];$('results').innerHTML='';$('zip').disabled=true;$('export').disabled=true;$('fileinfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';const u=URL.createObjectURL(f);$('preview').src=u;$('preview').classList.remove('hidden');$('preview').onloadedmetadata=()=>{duration=$('preview').duration;$('fileinfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB · '+fmt(duration);$('clips').innerHTML='';addClip(0,Math.min(duration,120));$('analyzeTranscript').disabled=!(duration>0&&Number.isFinite(duration));$('transcriptStatus').textContent='Video siap. Tempel transkrip bertimestamp untuk mencari momen.';updateCount()}}
 $('youtube').onchange=()=>{const v=$('youtube').value.trim();if(!v)return;try{const u=new URL(v);if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtu.be'].includes(u.hostname))throw Error();$('status').textContent='Link YouTube tersimpan sebagai referensi. Unggah file video yang diizinkan untuk mulai memotong.'}catch{$('status').textContent='Format link YouTube tidak dikenali.'}}
 $('add').onclick=()=>{if(!source)return alert('Pilih file video terlebih dahulu.');const last=[...$('clips').children].at(-1),start=last?parseTime(last.querySelector('.end').value):0;addClip(Math.min(start,duration),Math.min(duration,Math.min(start,duration)+Number($('preset').value)))};
 $('auto').onclick=()=>{if(!source)return alert('Pilih file video terlebih dahulu.');$('clips').innerHTML='';const len=Number($('preset').value);for(let t=0;t<duration;t+=len)addClip(t,Math.min(duration,t+len));updateCount()};
@@ -56,5 +64,29 @@ for(let i=0;i<rows.length;i++){const a=parseTime(rows[i].querySelector('.start')
 await ffmpeg.deleteFile(input);status('Selesai. '+outputs.length+' file MP4 berhasil dibuat.');progress(100);$('zip').disabled=outputs.length===0;
 }catch(e){console.error(e);status('Pemrosesan gagal: '+(e.message||e)+'\nCoba video yang lebih kecil atau format MP4.');}finally{$('export').disabled=false;$('add').disabled=false;$('auto').disabled=false;updateCount()}};
 $('zip').onclick=async()=>{if(!outputs.length)return;try{const {default:JSZip}=await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');const zip=new JSZip();outputs.forEach(x=>zip.file(x.name,x.blob));$('status').textContent='Membuat ZIP...';const blob=await zip.generateAsync({type:'blob'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abaztools-clips.zip';a.click();URL.revokeObjectURL(url);$('status').textContent='ZIP berhasil dibuat.'}catch(e){$('status').textContent='Gagal membuat ZIP: '+e.message}};
+
+let transcriptSuggestions=[];
+const highlightTerms=['penting','ternyata','rahasia','cara','kesalahan','hasil','tips','jangan','kenapa','bagaimana','solusi','berhasil','gagal','perhatikan','ingat','masalah','terbaik','mudah','kunci','alasan'];
+function transcriptSeconds(raw){const p=raw.split(':').map(Number);if(p.some(n=>!Number.isFinite(n)||n<0))return NaN;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return NaN}
+$('transcript').addEventListener('input',()=>{$('analyzeTranscript').disabled=!(source&&$('transcript').value.trim());$('useTranscript').disabled=true;$('transcriptResults').textContent='';});
+$('analyzeTranscript').onclick=()=>{
+ if(!source||!duration)return;
+ const lines=$('transcript').value.split(/\\r?\\n/).map(line=>{const m=line.trim().match(/^(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s+(.+)$/);return m?{time:transcriptSeconds(m[1]),text:m[2]}:null}).filter(x=>x&&Number.isFinite(x.time)&&x.time<=duration);
+ if(lines.length<2){$('transcriptStatus').textContent='Belum cukup data. Gunakan format timestamp di awal setiap baris, misalnya 00:01:24 isi transkrip.';return}
+ const len=Number($('preset').value),candidates=[];
+ for(const line of lines){const start=Math.min(Math.max(0,line.time),Math.max(0,duration-len)),end=Math.min(duration,start+len),inside=lines.filter(x=>x.time>=start&&x.time<end);
+ if(!inside.length)continue;
+ const words=inside.map(x=>x.text.toLowerCase()).join(' '),hits=highlightTerms.reduce((n,w)=>n+(words.match(new RegExp('\\\\b'+w+'\\\\b','g'))||[]).length,0);
+ const density=inside.length,score=hits*3+density;
+ if(!candidates.some(x=>Math.abs(x.start-start)<Math.max(15,len*.35)))candidates.push({start,end,score,hits,count:density,excerpt:inside.slice(0,2).map(x=>x.text).join(' · ')});
+ }
+ transcriptSuggestions=candidates.sort((a,b)=>b.score-a.score).slice(0,5);
+ $('transcriptResults').innerHTML='';
+ if(!transcriptSuggestions.length){$('transcriptStatus').textContent='Tidak ditemukan rentang yang bisa disarankan.';return}
+ transcriptSuggestions.forEach((x,i)=>{const d=document.createElement('div');d.className='result';const t=document.createElement('span');t.textContent=(i+1)+'. '+fmt(x.start)+' – '+fmt(x.end)+' · '+x.hits+' kata kunci · '+x.count+' baris';d.append(t);$('transcriptResults').append(d);const p=document.createElement('div');p.className='muted';p.style.fontSize='12px';p.textContent=x.excerpt;$('transcriptResults').append(p)});
+ $('transcriptStatus').textContent='Ditemukan '+transcriptSuggestions.length+' saran. Periksa hasilnya sebelum mengekspor.';
+ $('useTranscript').disabled=false;
+};
+$('useTranscript').onclick=()=>{if(!transcriptSuggestions.length)return;$('clips').innerHTML='';transcriptSuggestions.forEach(x=>addClip(x.start,x.end));updateCount();$('clips').scrollIntoView({behavior:'smooth',block:'center'});};
 $('year').textContent=new Date().getFullYear();
 </script></body></html>
