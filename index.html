@@ -16,6 +16,8 @@
 .account-table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto}.account-table th,.account-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.account-table th{color:var(--brand)}.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.admin-toolbar input,.admin-toolbar select{background:#0b1525;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;min-width:180px;flex:1}.admin-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:150px;padding:18px;background:var(--panel2);border-radius:14px}.admin-bar{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0;height:115px}.admin-bar i{display:block;width:min(100%,34px);min-height:3px;background:linear-gradient(180deg,var(--brand),var(--brand2));border-radius:7px 7px 3px 3px}.admin-bar small{font-size:10px;color:var(--muted)}.admin-bar b{font-size:11px}.admin-note{font-size:12px;color:var(--muted);margin:8px 0 16px}.admin-block{margin-top:24px}.admin-block h3{margin-bottom:10px}@media(max-width:540px){.admin-chart{gap:5px;padding:12px 7px}.admin-bar small{font-size:9px}}
 
+/* Admin dashboard is served only from admin.html */
+#admin-area{display:none!important}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="logo"><div class="mark">A</div>AbazTools</div><div class="top-actions"><button class="btn" id="auth-btn" type="button">Masuk</button><button class="btn" id="account-btn" type="button" style="display:none">Akun</button><a class="btn" id="admin-link" href="admin.html" style="display:none;text-decoration:none">Web Admin</a><button class="btn" id="lang">EN</button><button class="btn" id="theme">☼</button></div></header>
@@ -96,7 +98,7 @@ async function refreshAuth(){
  const {count:mineCount}=await supabaseClient.from("tool_usage").select("*",{count:"exact",head:true}).eq("user_id",authUser.id);
  userActivityTotal=mineCount||0;$("account-uses").textContent=userActivityTotal;
  const isAdmin=authProfile?.role==="admin";$("admin-link").style.display=isAdmin?"inline-block":"none";$("admin-area").style.display="none";$("user-activity").style.display="block";
- if(!isAdmin)await loadUserActivity(true);if(isAdmin)await loadAdminDashboard();
+ if(!isAdmin)await loadUserActivity(true);
 }
 let adminUsersCache=[],adminLogsCache=[],adminUserPage=0,adminActivityPage=0;
 const ADMIN_PAGE_SIZE=25;
