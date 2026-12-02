@@ -19,3 +19,8 @@ GitHub Actions publishes the repository root to GitHub Pages on pushes to `main`
 
 ## Before monetization
 Replace the placeholder contact email and publish accurate operator/contact details. Review privacy and terms pages. Do not add ad scripts until the required disclosures and consent setup are ready. Ad network approval and revenue are not guaranteed.
+
+## Separate portals
+- User portal: `index.html` — public tools, account profile, favorites, and personal activity.
+- Admin portal: `admin.html` — administrator-only dashboard. Access is checked against the authenticated user profile role (`profiles.role = admin`) and database access must also be enforced by Supabase RLS policies.
+- The user portal does not render or load the admin dashboard. Administrators can open the admin portal after signing in from the user portal.
