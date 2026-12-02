@@ -71,12 +71,12 @@ function transcriptSeconds(raw){const p=raw.split(':').map(Number);if(p.some(n=>
 $('transcript').addEventListener('input',()=>{$('analyzeTranscript').disabled=!(source&&$('transcript').value.trim());$('useTranscript').disabled=true;$('transcriptResults').textContent='';});
 $('analyzeTranscript').onclick=()=>{
  if(!source||!duration)return;
- const lines=$('transcript').value.split(/\\r?\\n/).map(line=>{const m=line.trim().match(/^(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s+(.+)$/);return m?{time:transcriptSeconds(m[1]),text:m[2]}:null}).filter(x=>x&&Number.isFinite(x.time)&&x.time<=duration);
+ const lines=$('transcript').value.split(/\r?\n/).map(line=>{const m=line.trim().match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$/);return m?{time:transcriptSeconds(m[1]),text:m[2]}:null}).filter(x=>x&&Number.isFinite(x.time)&&x.time<=duration);
  if(lines.length<2){$('transcriptStatus').textContent='Belum cukup data. Gunakan format timestamp di awal setiap baris, misalnya 00:01:24 isi transkrip.';return}
  const len=Number($('preset').value),candidates=[];
  for(const line of lines){const start=Math.min(Math.max(0,line.time),Math.max(0,duration-len)),end=Math.min(duration,start+len),inside=lines.filter(x=>x.time>=start&&x.time<end);
  if(!inside.length)continue;
- const words=inside.map(x=>x.text.toLowerCase()).join(' '),hits=highlightTerms.reduce((n,w)=>n+(words.match(new RegExp('\\\\b'+w+'\\\\b','g'))||[]).length,0);
+ const words=inside.map(x=>x.text.toLowerCase()).join(' '),hits=highlightTerms.reduce((n,w)=>n+(words.match(new RegExp('\\b'+w+'\\b','g'))||[]).length,0);
  const density=inside.length,score=hits*3+density;
  if(!candidates.some(x=>Math.abs(x.start-start)<Math.max(15,len*.35)))candidates.push({start,end,score,hits,count:density,excerpt:inside.slice(0,2).map(x=>x.text).join(' · ')});
  }
