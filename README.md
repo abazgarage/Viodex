@@ -41,3 +41,9 @@ Replace the placeholder contact email and publish accurate operator/contact deta
 ## Pencatat Keuangan
 - Browser-local finance tracker for income, expenses, monthly summaries, spending budgets, transaction filtering, deletion, and CSV export.
 - Transactions and budgets stay in localStorage on the visitor's device and are not uploaded or synced to Supabase.
+
+
+## PDF Tools
+- Added in-browser PDF merge, page-range extraction, image-to-PDF conversion, and page rotation.
+- Processing uses pdf-lib loaded from jsDelivr; files are processed locally and are not uploaded to AbazTools.
+- The PDF library requires an internet connection unless the CDN resource is already cached by the browser.
