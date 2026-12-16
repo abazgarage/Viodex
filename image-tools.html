@@ -31,6 +31,29 @@
 <p class="hint">Pratinjau hasil ditampilkan setelah pemrosesan. Metadata EXIF tidak disalin ke hasil baru.</p>
 </section>
 </div>
+
+<section class="panel" style="margin-top:16px">
+<div class="eyebrow">TRANSPARENT BACKGROUND</div>
+<h2 style="margin:7px 0">Background Eraser</h2>
+<p class="muted">Hapus warna latar yang menyentuh tepi gambar. Cocok untuk background polos atau warna seragam.</p>
+<div class="layout">
+<div>
+<div class="field"><label for="bgFile">Pilih gambar untuk dihapus latarnya</label><input id="bgFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label>1. Klik warna latar pada gambar di sebelah kanan untuk mengambil sampel.</label><div class="row"><div class="stat"><small>Warna terpilih</small><b id="bgColor">Belum dipilih</b></div><div class="stat"><small>Ukuran gambar</small><b id="bgSize">—</b></div></div></div>
+<div class="field"><label for="bgTolerance">Toleransi warna: <b id="bgToleranceText">35</b></label><input id="bgTolerance" type="range" min="5" max="150" value="35"></div>
+<div class="field"><label for="bgSoft">Kelembutan tepi: <b id="bgSoftText">18</b></label><input id="bgSoft" type="range" min="0" max="80" value="18"></div>
+<label class="check"><input id="bgPreview" type="checkbox" checked> Tampilkan pola transparansi</label>
+<div class="actions"><button class="primary" id="bgRemove" disabled>Hapus background</button><button id="bgReset" type="button">Reset</button></div>
+<div class="status" id="bgStatus" role="status" aria-live="polite">Pilih gambar untuk memulai.</div>
+<a class="btn primary" id="bgDownload" href="#" download="abaztools-background-removed.png" style="display:none;text-align:center;margin-top:12px">Unduh PNG transparan</a>
+</div>
+<div>
+<div class="preview" id="bgStage" style="min-height:260px;background-color:#f4f6fa;background-image:linear-gradient(45deg,#d8dee8 25%,transparent 25%),linear-gradient(-45deg,#d8dee8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d8dee8 75%),linear-gradient(-45deg,transparent 75%,#d8dee8 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0"><span class="muted">Gambar akan tampil di sini. Klik area warna latar.</span></div>
+<p class="hint">Penghapusan dilakukan dari area yang terhubung ke tepi gambar agar warna serupa di dalam objek sebisa mungkin tetap terjaga.</p>
+</div>
+</div>
+<div class="notice">Catatan: ini adalah penghapus latar berbasis warna, bukan AI segmentasi objek. Hasil terbaik didapat pada latar polos dengan kontras jelas. Untuk foto kompleks, rambut, atau latar ramai, hasil bisa kurang rapi.</div>
+</section>
 <div class="notice"><b>Privasi:</b> gambar diproses di browser menggunakan Canvas API. File tidak dikirim ke server AbazTools. Simpan file asli sebelum mengubahnya; konversi format dapat mengubah transparansi (misalnya saat disimpan sebagai JPG).</div>
 </main>
 <script>
@@ -57,4 +80,25 @@ window.addEventListener('beforeunload',clearUrls);
 })();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let source=null,sourceName='',originalCanvas=null,resultUrl='',sample=null,working=false;
+const stage=$('bgStage');
+function status(message,error=false){$('bgStatus').textContent=message;$('bgStatus').className='status'+(error?' error':'')}
+function clearResult(){if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';$('bgDownload').style.display='none'}
+function paintCanvas(canvas){stage.replaceChildren(canvas);canvas.style.maxWidth='100%';canvas.style.maxHeight='420px';canvas.style.width='auto';canvas.style.height='auto';canvas.style.cursor='crosshair';canvas.addEventListener('click',pickColor)}
+function pickColor(event){if(!originalCanvas)return;const rect=event.currentTarget.getBoundingClientRect();const x=Math.max(0,Math.min(originalCanvas.width-1,Math.floor((event.clientX-rect.left)/rect.width*originalCanvas.width)));const y=Math.max(0,Math.min(originalCanvas.height-1,Math.floor((event.clientY-rect.top)/rect.height*originalCanvas.height)));const d=originalCanvas.getContext('2d').getImageData(x,y,1,1).data;sample=[d[0],d[1],d[2]];$('bgColor').textContent='#'+sample.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();$('bgColor').style.color='rgb('+sample.join(',')+')';$('bgRemove').disabled=false;status('Warna latar dipilih. Sesuaikan toleransi, lalu hapus background.')}
+$('bgTolerance').oninput=()=>$('bgToleranceText').textContent=$('bgTolerance').value;
+$('bgSoft').oninput=()=>$('bgSoftText').textContent=$('bgSoft').value;
+$('bgFile').onchange=async e=>{clearResult();sample=null;source=null;originalCanvas=null;$('bgRemove').disabled=true;$('bgColor').textContent='Belum dipilih';const file=e.target.files[0];if(!file){status('Pilih gambar untuk memulai.');return}if(!/^image\/(jpeg|png|webp)$/.test(file.type)){status('Pilih file JPG, PNG, atau WebP.',true);return}try{const bitmap=await createImageBitmap(file);if(bitmap.width*bitmap.height>8000000){bitmap.close();throw Error('Gambar melebihi 8 megapiksel. Resize dahulu melalui Image Tools untuk mengurangi beban memori.')}sourceName=file.name;originalCanvas=document.createElement('canvas');originalCanvas.width=bitmap.width;originalCanvas.height=bitmap.height;originalCanvas.getContext('2d',{willReadFrequently:true}).drawImage(bitmap,0,0);bitmap.close();$('bgSize').textContent=originalCanvas.width+' × '+originalCanvas.height+' px';const view=document.createElement('canvas');view.width=originalCanvas.width;view.height=originalCanvas.height;view.getContext('2d').drawImage(originalCanvas,0,0);paintCanvas(view);status('Gambar siap. Klik area background pada pratinjau untuk memilih warnanya.')}catch(err){status(err.message||'Gagal membaca gambar.',true)}};
+$('bgRemove').onclick=async()=>{if(!originalCanvas||!sample||working)return;working=true;$('bgRemove').disabled=true;clearResult();try{await new Promise(resolve=>setTimeout(resolve,30));const w=originalCanvas.width,h=originalCanvas.height,n=w*h;const ctx=originalCanvas.getContext('2d',{willReadFrequently:true});const image=ctx.getImageData(0,0,w,h),data=image.data;const visited=new Uint8Array(n),queue=new Uint32Array(n);let head=0,tail=0,removed=0;const tolerance=Number($('bgTolerance').value),soft=Number($('bgSoft').value);const tol2=tolerance*tolerance;
+function add(i){if(i<0||i>=n||visited[i])return;const p=i*4,dr=data[p]-sample[0],dg=data[p+1]-sample[1],db=data[p+2]-sample[2];if(dr*dr+dg*dg+db*db<=tol2){visited[i]=1;queue[tail++]=i}}
+for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=1;y<h-1;y++){add(y*w);add(y*w+w-1)}
+while(head<tail){const i=queue[head++],p=i*4;const dr=data[p]-sample[0],dg=data[p+1]-sample[1],db=data[p+2]-sample[2],dist=Math.sqrt(dr*dr+dg*dg+db*db);data[p+3]=soft?Math.round(data[p+3]*Math.max(0,Math.min(1,(dist-tolerance+soft)/soft))):0;removed++;const x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}
+const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').putImageData(image,0,0);const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(Error('Tidak dapat membuat PNG.')),'image/png'));resultUrl=URL.createObjectURL(blob);const view=document.createElement('canvas');view.width=w;view.height=h;view.getContext('2d').drawImage(out,0,0);paintCanvas(view);$('bgDownload').href=resultUrl;$('bgDownload').download=(sourceName.replace(/\.[^.]+$/,'')||'image')+'-background-removed.png';$('bgDownload').style.display='block';status('Selesai. '+Math.round(removed/n*100)+'% area terhubung ke tepi dihapus. Unduh sebagai PNG untuk mempertahankan transparansi.');out.width=out.height=1}catch(err){status(err.message||'Gagal menghapus background.',true)}finally{working=false;$('bgRemove').disabled=!sample}};
+$('bgReset').onclick=()=>{clearResult();sample=null;originalCanvas=null;source=null;$('bgFile').value='';$('bgColor').textContent='Belum dipilih';$('bgColor').style.color='';$('bgSize').textContent='—';$('bgRemove').disabled=true;stage.innerHTML='<span class="muted">Gambar akan tampil di sini. Klik area warna latar.</span>';status('Pilih gambar untuk memulai.')};
+$('bgPreview').onchange=()=>{stage.style.backgroundColor=$('bgPreview').checked?'#f4f6fa':'#101827';stage.style.backgroundImage=$('bgPreview').checked?'linear-gradient(45deg,#d8dee8 25%,transparent 25%),linear-gradient(-45deg,#d8dee8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d8dee8 75%),linear-gradient(-45deg,transparent 75%,#d8dee8 75%)':'none'};
+})();
+</script>
 </body></html>
