@@ -36,3 +36,8 @@ Replace the placeholder contact email and publish accurate operator/contact deta
 - Added a standalone Daily Tools workspace with percentage, fuel cost, bill splitting, date/age, loan estimate, notes, shopping list, and Pomodoro timer utilities.
 - Daily Tools data (notes and shopping list) is stored locally in the visitor's browser.
 - FFmpeg Video Clipper now converts the FFmpeg class worker script to a Blob URL before creating the worker, avoiding direct cross-origin Worker construction on GitHub Pages.
+
+
+## Pencatat Keuangan
+- Browser-local finance tracker for income, expenses, monthly summaries, spending budgets, transaction filtering, deletion, and CSV export.
+- Transactions and budgets stay in localStorage on the visitor's device and are not uploaded or synced to Supabase.
