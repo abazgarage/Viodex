@@ -47,3 +47,9 @@ Replace the placeholder contact email and publish accurate operator/contact deta
 - Added in-browser PDF merge, page-range extraction, image-to-PDF conversion, and page rotation.
 - Processing uses pdf-lib loaded from jsDelivr; files are processed locally and are not uploaded to AbazTools.
 - The PDF library requires an internet connection unless the CDN resource is already cached by the browser.
+
+
+## Image Tools
+- Added browser-local image compression, resizing, and conversion between JPEG, PNG, and WebP.
+- Supports output dimensions, aspect-ratio preservation, quality control for lossy formats, before/after size comparison, and downloadable results.
+- Images are processed on the user's device using browser Canvas APIs; files are not uploaded. PNG output is lossless and does not use the quality setting.
