@@ -30,3 +30,9 @@ Replace the placeholder contact email and publish accurate operator/contact deta
 - Accepts a locally selected video file and exports multiple separate MP4 clips, with optional ZIP download.
 - YouTube URLs are reference-only; the tool does not download YouTube streams or bypass platform restrictions. Users must provide a video they own or are authorized to edit.
 - Processing uses FFmpeg WebAssembly in the browser; video files are not uploaded to the AbazTools server.
+
+
+## Daily Tools expansion
+- Added a standalone Daily Tools workspace with percentage, fuel cost, bill splitting, date/age, loan estimate, notes, shopping list, and Pomodoro timer utilities.
+- Daily Tools data (notes and shopping list) is stored locally in the visitor's browser.
+- FFmpeg Video Clipper now converts the FFmpeg class worker script to a Blob URL before creating the worker, avoiding direct cross-origin Worker construction on GitHub Pages.
