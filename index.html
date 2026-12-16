@@ -18,9 +18,9 @@
 
 /* Admin dashboard is served only from admin.html */
 #admin-area{display:none!important}
-</style></head>
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"></head>
 <body><div class="wrap">
-<header class="top"><div class="logo"><div class="mark">A</div>AbazTools</div><div class="top-actions"><button class="btn" id="auth-btn" type="button">Masuk</button><button class="btn" id="account-btn" type="button" style="display:none">Akun</button><a class="btn" id="admin-link" href="admin.html" style="display:none;text-decoration:none">Web Admin</a><button class="btn" id="lang">EN</button><button class="btn" id="theme">☼</button></div></header>
+<header class="top"><div class="logo"><div class="mark">A</div>AbazTools</div><div class="top-actions"><button class="btn" id="auth-btn" type="button">Masuk</button><button class="btn" id="account-btn" type="button" style="display:none">Akun</button><a class="btn" id="admin-link" href="admin.html" style="display:none;text-decoration:none">Web Admin</a><button class="btn" id="lang">EN</button><button class="btn" id="theme">☼</button><button class="btn" id="installApp" type="button" style="display:none">⬇ Instal aplikasi</button></div></header>
 <section class="hero"><div class="eyebrow" id="eyebrow">TOOLS THAT MAKE LIFE EASIER</div><h1 id="headline">Kerja lebih cepat dengan <span class="gradient">alat yang tepat.</span></h1><p id="subhead">Kumpulan alat online praktis untuk membantu pekerjaan harian. Gratis, ringan, dan langsung berjalan di browser.</p><div class="search"><span>⌕</span><input id="search" placeholder="Cari alat yang kamu butuhkan..."></div>
 <div style="margin-top:14px"><a class="btn primary" href="daily-tools.html" style="display:inline-flex;text-decoration:none">✦ Buka Daily Tools — alat praktis sehari-hari</a></div><div class="stats"><span><b id="toolcount">11</b> tools</span><span>● Gratis digunakan</span><span>● Tanpa instalasi</span></div></section>
 <div class="section-head"><div><h2 id="catalog-title">Jelajahi tools</h2><p id="catalog-sub">Pilih alat dan mulai gunakan sekarang.</p></div></div>
@@ -174,6 +174,7 @@ let currentCat='all',english=false,currentTool=null;
 const readStore=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}};
 let favorites=readStore('abaztools-favorites'),recent=readStore('abaztools-recent'),usage=(()=>{try{return JSON.parse(localStorage.getItem('abaztools-usage')||'{}')}catch(e){return {}}})();
 const $=id=>document.getElementById(id);
+let installPrompt=null;const installButton=$('installApp');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(installButton)installButton.style.display='inline-block'});if(installButton)installButton.onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display='none'};window.addEventListener('appinstalled',()=>{if(installButton)installButton.style.display='none';toast('AbazTools berhasil dipasang')});
 function toast(msg='Berhasil!'){ $('toast').textContent=msg;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)}
 function renderStats(){const total=Object.values(usage).reduce((sum,n)=>sum+(Number(n)||0),0),entries=Object.entries(usage).filter(([,n])=>Number(n)>0).sort((a,b)=>b[1]-a[1]),top=entries.length?tools.find(t=>t.id===entries[0][0]):null;$("usage-total").textContent=total.toLocaleString("id-ID");$("usage-unique").textContent=entries.length+" / "+tools.length;$("usage-top").textContent=top?top.icon+" "+top.name:"—"}
 function renderRecent(){const box=$('recent-list'),section=$('recent-section');if(!box||!section)return;const list=recent.map(id=>tools.find(t=>t.id===id)).filter(Boolean);section.style.display=list.length?'block':'none';box.innerHTML=list.map(t=>`<button class="filter" data-recent="${t.id}">${t.icon} ${t.name}</button>`).join('');box.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>openTool(b.dataset.recent))}
@@ -233,4 +234,4 @@ $("user-activity-more").onclick=()=>loadUserActivity(false);
 $("signout-btn").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){toast("Gagal keluar");return}$("account-panel").style.display="none";authUser=null;authProfile=null;toast("Berhasil keluar");refreshAuth()};
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 render();refreshAuth();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Offline mode unavailable',err)));}</script></body></html>
