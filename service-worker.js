@@ -1,4 +1,4 @@
-const VERSION='abaztools-static-v9';
+const VERSION='abaztools-static-v10';
 const BASE=new URL('./',self.location).pathname;
 const FILES=['index.html','daily-tools.html','finance-tracker.html','pdf-tools.html','image-tools.html','ai-background-remover.html','invoice-maker.html','video-clipper.html','admin.html','privacy.html','terms.html','manifest.webmanifest','icon.svg','lib/ffmpeg/worker.js','lib/ai/bg-worker.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(FILES.map(file=>BASE+file))).then(()=>self.skipWaiting()))});
