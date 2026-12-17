@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Buat invoice dan kwitansi profesional gratis langsung di browser dengan AbazTools.">
+<title>Invoice & Kwitansi Maker — AbazTools</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#263750;--text:#edf4ff;--muted:#93a5bd;--brand:#67e8c2;--blue:#62a8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#19334a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--brand);text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 20px;border-bottom:1px solid #ffffff18}.logo{font-size:21px;font-weight:850}.logo span{color:var(--brand)}.btn,button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#17263b;color:var(--text)}.btn.primary,button.primary{background:linear-gradient(120deg,var(--brand),var(--blue));color:#071522;border:0;font-weight:800}.hero{padding:28px 0 18px}.hero h1{font-size:clamp(29px,5vw,43px);line-height:1.1;margin:8px 0}.muted,.hint{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}.panel h2{font-size:18px;margin:0 0 14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field{display:grid;gap:6px;margin:8px 0}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}input,textarea,select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#091423;color:var(--text)}textarea{min-height:65px;resize:vertical}.items-wrap{overflow-x:auto}.items{width:100%;border-collapse:collapse;min-width:540px}.items th,.items td{padding:7px 5px;text-align:left;border-bottom:1px solid var(--line)}.items th{font-size:11px;color:var(--muted)}.items input{padding:8px}.items .qty{width:65px}.items .price{width:120px}.items .desc{min-width:180px}.items .remove{padding:7px 9px;color:#ff9aa3}.row-actions,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.summary{margin:14px 0 0 auto;max-width:330px}.sumrow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:var(--muted)}.sumrow.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;color:var(--brand);font-size:20px;font-weight:850}.hint{font-size:12px;line-height:1.55}.preview{background:#fff;color:#172337;border-radius:10px;padding:25px;box-shadow:0 12px 40px #0003;min-height:600px}.preview-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #dce5ed;padding-bottom:18px}.preview h2{font-size:26px;margin:0;color:#142b3c}.preview h3{font-size:13px;margin:22px 0 8px;color:#29445a}.preview p{margin:3px 0;font-size:12px;color:#536577}.preview .invoice-label{text-align:right}.preview .invoice-label strong{font-size:22px;color:#157c6a}.preview table{width:100%;border-collapse:collapse;margin-top:25px;font-size:12px}.preview th,.preview td{padding:9px 5px;border-bottom:1px solid #e2e8ef;text-align:left}.preview th{background:#f2f6f8;color:#41586a}.preview td:last-child,.preview th:last-child{text-align:right}.preview-totals{width:min(100%,270px);margin:18px 0 0 auto}.preview-totals div{display:flex;justify-content:space-between;padding:5px 0;font-size:12px}.preview-totals .grand{border-top:2px solid #dce5ed;margin-top:5px;padding-top:10px;font-size:17px;font-weight:850;color:#157c6a}.preview-note{margin-top:30px;padding-top:12px;border-top:1px solid #e2e8ef}.preview-note p{white-space:pre-wrap}.empty{color:#8192a1;text-align:center;padding:20px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d8fff2;color:#08231d;padding:10px 16px;border-radius:10px;display:none;font-weight:700}.toast.show{display:block}@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{min-height:0}}@media(max-width:560px){.wrap{padding:14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:14px}.preview{padding:17px}.top{align-items:flex-start;flex-wrap:wrap}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff!important;color:#172337!important}.wrap{max-width:none;padding:0}.top,.hero,.editor,.preview-tools,.hint,.toast{display:none!important}.layout{display:block}.panel.preview-panel{border:0;padding:0;background:#fff}.preview{box-shadow:none;border-radius:0;padding:0;min-height:0}.preview h2{font-size:25px}.preview table{break-inside:avoid}.preview-note{break-inside:avoid}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">A<span>baz</span>Tools</div><div class="actions" style="margin:0"><a class="btn" href="./index.html">← Kembali ke tools</a><button class="btn" id="reset">Reset</button></div></header>
+<section class="hero"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:.15em">TOOLS BISNIS GRATIS</div><h1>Invoice & Kwitansi Maker</h1><p class="muted">Buat dokumen tagihan rapi, hitung total otomatis, lalu cetak atau simpan sebagai PDF.</p></section>
+<div class="layout">
+<section class="panel editor">
+<h2>1. Informasi dokumen</h2>
+<div class="fields">
+<div class="field"><label for="docType">Jenis dokumen</label><select id="docType"><option value="INVOICE">Invoice</option><option value="KWITANSI">Kwitansi</option></select></div>
+<div class="field"><label for="docNo">Nomor dokumen</label><input id="docNo" maxlength="40"></div>
+<div class="field"><label for="docDate">Tanggal</label><input id="docDate" type="date"></div>
+<div class="field"><label for="dueDate">Jatuh tempo</label><input id="dueDate" type="date"></div>
+<div class="field full"><label for="business">Nama usaha / pengirim</label><input id="business" maxlength="100" placeholder="Nama bisnis kamu"></div>
+<div class="field"><label for="businessEmail">Email / telepon</label><input id="businessEmail" maxlength="100" placeholder="email atau nomor telepon"></div>
+<div class="field"><label for="businessAddress">Alamat pengirim</label><input id="businessAddress" maxlength="180" placeholder="Alamat usaha"></div>
+<div class="field full"><label for="customer">Ditagihkan kepada</label><input id="customer" maxlength="100" placeholder="Nama pelanggan / perusahaan"></div>
+<div class="field full"><label for="customerAddress">Alamat pelanggan</label><input id="customerAddress" maxlength="180" placeholder="Alamat pelanggan"></div>
+</div>
+<h2 style="margin-top:22px">2. Rincian item</h2>
+<div class="items-wrap"><table class="items"><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga satuan (Rp)</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div>
+<div class="row-actions"><button id="addItem" class="primary">＋ Tambah item</button></div>
+<h2 style="margin-top:22px">3. Pajak & catatan</h2>
+<div class="fields">
+<div class="field"><label for="discount">Diskon (%)</label><input id="discount" type="number" min="0" max="100" step=".01" value="0"></div>
+<div class="field"><label for="tax">Pajak (%)</label><input id="tax" type="number" min="0" max="100" step=".01" value="0"></div>
+<div class="field full"><label for="notes">Catatan / metode pembayaran</label><textarea id="notes" maxlength="600" placeholder="Terima kasih atas kepercayaan Anda."></textarea></div>
+</div>
+<div class="summary"><div class="sumrow"><span>Subtotal</span><strong id="subtotal">Rp0</strong></div><div class="sumrow"><span>Diskon</span><strong id="discountValue">− Rp0</strong></div><div class="sumrow"><span>Pajak</span><strong id="taxValue">Rp0</strong></div><div class="sumrow total"><span>Total</span><strong id="total">Rp0</strong></div></div>
+<div class="actions"><button id="print" class="primary">Cetak / Simpan PDF</button><button id="saveDraft">Simpan draft</button><button id="loadDraft">Muat draft</button></div>
+<p class="hint">Dokumen dibuat di browser. Draft disimpan lokal pada perangkat ini. Untuk PDF, pilih “Save as PDF” pada dialog cetak browser.</p>
+</section>
+<section class="panel preview-panel"><div class="preview-tools"><h2>Pratinjau dokumen</h2></div>
+<article class="preview" id="preview">
+<div class="preview-head"><div><h2 id="pvBusiness">Nama Usaha</h2><p id="pvBusinessEmail">Email / telepon</p><p id="pvBusinessAddress">Alamat pengirim</p></div><div class="invoice-label"><strong id="pvType">INVOICE</strong><p id="pvNo">No. INV-0001</p><p id="pvDate">Tanggal: —</p><p id="pvDue">Jatuh tempo: —</p></div></div>
+<h3>DITAGIHKAN KEPADA</h3><p id="pvCustomer" style="font-weight:800;color:#243b50">Nama pelanggan</p><p id="pvCustomerAddress"></p>
+<table><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody id="pvItems"></tbody></table>
+<div class="preview-totals"><div><span>Subtotal</span><strong id="pvSubtotal">Rp0</strong></div><div><span>Diskon</span><strong id="pvDiscount">− Rp0</strong></div><div><span>Pajak</span><strong id="pvTax">Rp0</strong></div><div class="grand"><span>TOTAL</span><strong id="pvTotal">Rp0</strong></div></div>
+<div class="preview-note"><h3>CATATAN</h3><p id="pvNotes">Terima kasih atas kepercayaan Anda.</p></div>
+</article></section>
+</div>
+</main><div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
+const dateText=s=>s?new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function addItem(desc='',qty=1,price=0){const tr=document.createElement('tr');tr.innerHTML='<td><input class="desc" maxlength="120" aria-label="Deskripsi item" placeholder="Nama barang / jasa"></td><td><input class="qty" type="number" min="0" step="any" value="1" aria-label="Jumlah"></td><td><input class="price" type="number" min="0" step="any" value="0" aria-label="Harga satuan"></td><td><button type="button" class="remove" aria-label="Hapus item">✕</button></td>';tr.querySelector('.desc').value=desc;tr.querySelector('.qty').value=qty;tr.querySelector('.price').value=price;tr.querySelectorAll('input').forEach(x=>x.addEventListener('input',update));tr.querySelector('.remove').onclick=()=>{tr.remove();if(!$('itemRows').children.length)addItem();update()};$('itemRows').appendChild(tr);update()}
+function getData(){const fields=['docType','docNo','docDate','dueDate','business','businessEmail','businessAddress','customer','customerAddress','discount','tax','notes'];const data={};fields.forEach(k=>data[k]=$(k).value);data.items=[...$('itemRows').rows].map(r=>({desc:r.querySelector('.desc').value,qty:Number(r.querySelector('.qty').value)||0,price:Number(r.querySelector('.price').value)||0}));return data}
+function update(){const d=getData(),subtotal=d.items.reduce((s,x)=>s+x.qty*x.price,0),discount=Math.min(100,Math.max(0,Number(d.discount)||0)),tax=Math.min(100,Math.max(0,Number(d.tax)||0)),discountValue=subtotal*discount/100,taxValue=(subtotal-discountValue)*tax/100,total=subtotal-discountValue+taxValue;const set=(id,v)=>$(id).textContent=v;
+set('subtotal',money(subtotal));set('discountValue','− '+money(discountValue));set('taxValue',money(taxValue));set('total',money(total));
+set('pvBusiness',d.business||'Nama Usaha');set('pvBusinessEmail',d.businessEmail||'');set('pvBusinessAddress',d.businessAddress||'');set('pvType',d.docType);set('pvNo','No. '+(d.docNo||'—'));set('pvDate','Tanggal: '+dateText(d.docDate));set('pvDue','Jatuh tempo: '+dateText(d.dueDate));set('pvCustomer',d.customer||'Nama pelanggan');set('pvCustomerAddress',d.customerAddress||'');
+$('pvItems').innerHTML=d.items.map(x=>'<tr><td>'+esc(x.desc||'—')+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.qty*x.price)+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada item</td></tr>';
+set('pvSubtotal',money(subtotal));set('pvDiscount','− '+money(discountValue));set('pvTax',money(taxValue));set('pvTotal',money(total));set('pvNotes',d.notes||'Terima kasih atas kepercayaan Anda.')}
+['docType','docNo','docDate','dueDate','business','businessEmail','businessAddress','customer','customerAddress','discount','tax','notes'].forEach(k=>$(k).addEventListener('input',update));
+$('addItem').onclick=()=>addItem();$('print').onclick=()=>{update();window.print()};
+$('saveDraft').onclick=()=>{try{localStorage.setItem('abaztools_invoice_draft',JSON.stringify(getData()));toast('Draft tersimpan di perangkat ini')}catch(e){toast('Penyimpanan tidak tersedia')}};
+$('loadDraft').onclick=()=>{try{const d=JSON.parse(localStorage.getItem('abaztools_invoice_draft')||'null');if(!d)return toast('Belum ada draft tersimpan');['docType','docNo','docDate','dueDate','business','businessEmail','businessAddress','customer','customerAddress','discount','tax','notes'].forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]});$('itemRows').innerHTML='';(d.items||[]).forEach(x=>addItem(x.desc,x.qty,x.price));if(!d.items?.length)addItem();update();toast('Draft dimuat')}catch(e){toast('Draft tidak dapat dibaca')}};
+$('reset').onclick=()=>{if(!confirm('Hapus semua isian saat ini?'))return;document.querySelectorAll('.editor input,.editor textarea').forEach(x=>x.value='');$('docType').value='INVOICE';$('discount').value='0';$('tax').value='0';$('docDate').value=new Date().toISOString().slice(0,10);$('docNo').value='INV-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-001';$('itemRows').innerHTML='';addItem();update()};
+$('docDate').value=new Date().toISOString().slice(0,10);$('docNo').value='INV-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-001';addItem();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script></body></html>
